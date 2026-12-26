@@ -14,7 +14,7 @@ jobs:
         run: git clone --depth=1 --recurse-submodules --shallow-submodules https://github.com/shubham0204/SmolChat-Android.git src
 
       - name: Apply your code
-        run: unzip -o SmolChat-full.zip -d src
+        run: unzip -o SmolChat-full.zip -d src && find src -exec touch {} +
 
       - uses: actions/setup-java@v4
         with:
