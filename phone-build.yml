@@ -1,0 +1,27 @@
+name: Phone build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get original project with engine
+        run: git clone --depth=1 --recurse-submodules --shallow-submodules https://github.com/shubham0204/SmolChat-Android.git src
+      - name: Apply your code
+        run: unzip -o SmolChat-full.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - name: Build APK
+        working-directory: src
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smolchat-mod
+          path: src/app/build/outputs/apk/debug/*.apk
