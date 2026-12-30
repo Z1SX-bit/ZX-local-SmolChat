@@ -1,5 +1,8 @@
 name: sd-test
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/sd-test.yml']
 jobs:
   build:
     runs-on: ubuntu-latest
