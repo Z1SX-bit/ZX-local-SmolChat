@@ -1,0 +1,46 @@
+name: nfai-arm64
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/nfai-arm64.yml']
+
+jobs:
+  libs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - name: Chat engine
+        run: |
+          git clone --depth=1 --recurse-submodules --shallow-submodules https://github.com/shubham0204/SmolChat-Android.git src
+          unzip -o SmolChat-full.zip -d src
+          find src -exec touch {} +
+          grep -rl abiFilters src --include='*.gradle.kts' | xargs -r sed -i -E 's/abiFilters.*/abiFilters += listOf("armeabi-v7a", "arm64-v8a")/'
+          cd src && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Collect 64-bit libraries
+        run: |
+          mkdir -p arm64-v8a apks
+          for a in $(find src -name '*.apk'); do unzip -o -j "$a" 'lib/arm64-v8a/*' -d arm64-v8a || true; done
+          unzip -o scroll-kit.zip -d kit
+          find kit -path '*arm64-v8a*' -name '*.so' -exec cp {} arm64-v8a/ \;
+          test -f arm64-v8a/libsmollm.so
+      - name: Image engine
+        run: |
+          git clone --recursive --depth 1 https://github.com/leejet/stable-diffusion.cpp sd
+          cmake -S sd -B out \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_static \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+            -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF
+          cmake --build out --target sd-cli -j4
+          $ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip out/bin/sd-cli
+          cp out/bin/sd-cli arm64-v8a/libsdcli.so
+          ls -l arm64-v8a
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arm64-v8a
+          path: arm64-v8a/
