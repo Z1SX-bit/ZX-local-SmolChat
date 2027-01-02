@@ -21,7 +21,8 @@ jobs:
             -DANDROID_ABI=${{ matrix.abi }} -DANDROID_PLATFORM=android-28 \
             -DANDROID_ARM_NEON=ON -DANDROID_STL=c++_static \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
-            -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF
+            -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF \
+            -DGGML_LLAMAFILE=OFF
           cmake --build build --target llama-mtmd-cli -j 4 2>&1 | tee build.log
           cp build/bin/llama-mtmd-cli libvisioncli.so
           $ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip libvisioncli.so
